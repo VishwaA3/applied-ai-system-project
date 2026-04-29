@@ -1,234 +1,169 @@
-# 🎵 Music Recommender Simulation
+# 🎵 Applied AI Music Recommendation System
 
-## Project Summary
+## 1. Original Project (Module 3: Music Recommender Simulation)
 
-In this project you will build and explain a small music recommender system.
-
-Your goal is to:
-
-- Represent songs and a user "taste profile" as data
-- Design a scoring rule that turns that data into recommendations
-- Evaluate what your system gets right and wrong
-- Reflect on how this mirrors real world AI recommenders
-
-Replace this paragraph with your own summary of what your version does.
+This project was originally built as a simple content-based music recommender system. It used a small dataset of songs and ranked them based on user preferences such as genre, mood, and energy level. The original goal was to demonstrate how basic recommendation systems work by implementing a rule-based scoring algorithm. It served as a learning exercise to understand how features of items can be matched to user preferences.
 
 ---
 
-## How The System Works
+## 2. Project Summary (Final System)
 
-Explain your design in plain language.
-
-Some prompts to answer:
-
-- What features does each `Song` use in your system
-  - For example: genre, mood, energy, tempo
-- What information does your `UserProfile` store
-- How does your `Recommender` compute a score for each song
-- How do you choose which songs to recommend
-
-You can include a simple diagram or bullet list if helpful.
-
-This design explained in plain language is that real world recommendation systems such as Spotify or YouTube often use large amounts of user data to predict what someone will like. They learn from other users' likes, skips, and playlists, along with content-filtering, and analyzing songs and their genres, mood, and energy. I used a content-based design, where I compare the user's performances directly to the song attributes and assign a score based on how well the match is. Songs that match the users taste better are ranked high and recommended more often. 
-Each song used features such as the genre, mood, energy, tempo_bpm, valence, danceability, and acousticness. 
-The UserProfile stores information such as favorite_genre, favorite_mood, target_energy, and likes_acoustic. 
-The Recommender would compute a score for each song using songs to gain points to see if their genre and mood would match the user and their preferences. The songs scoring increase when their energy level is close to the user's target energy. All songs are scored from highest to lowest, and the top results are returned. 
-
-Algorithm Recipe:
-+2.0 points for genre match  
-+1.0 point for mood match  
-Energy similarity = (1 - absolute difference between song energy and user energy)
-Songs are scored individually and then ranked from highest to lowest.
+This project extends the original music recommender into a Retrieval-Augmented Recommendation (RAG) system. Instead of scoring all songs directly, the system first retrieves relevant songs from the dataset based on user preferences, and then ranks them using a scoring function.
+This makes the system more efficient, structured, and closer to real-world AI recommendation pipelines used in platforms like Spotify or YouTube.
 
 ---
 
-## Getting Started
+## 3. Architecture Overview
 
-### Setup
+The system follows a RAG-inspired pipeline:
 
-1. Create a virtual environment (optional but recommended):
+- User Input: User provides mood, genre, and energy preferences
+- Retriever Layer: Filters relevant songs from the dataset
+- Scoring Engine: Evaluates how well each song matches the user profile
+- Ranking System: Sorts songs based on score
+- Explanation Generator: Produces human-readable reasoning for recommendations
+- Testing Layer: Validates system behavior using automated tests (pytest)
+- Evaluation Layer: Human review through CLI outputs and logs
 
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate      # Mac or Linux
-   .venv\Scripts\activate         # Windows
+### System Flow:
 
-2. Install dependencies
+User Input → Retrieval → Scoring → Ranking → Output → Evaluation (Human + Tests)
 
+---
+
+## 4. Setup Instructions
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/VishwaA3/applied-ai-system-project.git
+cd applied-ai-system-project
+```
+
+### 2. Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Run the app:
-
+### 3. Run the system
 ```bash
 python -m src.main
 ```
 
-### Running Tests
-
-Run the starter tests with:
-
+### 4. Run the tests
 ```bash
 pytest
 ```
 
-You can add more tests in `tests/test_recommender.py`.
 
----
+## 5. Sample Interactions
+
+### Example 1: High-Energy Pop
 
-## Experiments You Tried
+**Command:**
+```bash
+python -m src.main
+```
+
+**Output:**
+Loading songs from data/songs.csv...
+Loaded songs: 16
+
+==================================================
+PROFILE: High-Energy Pop
+==================================================
+[DEBUG] Retrieved 3 songs from dataset
+
+Top recommendations:
+
+Sunrise City — Neon Echo
+Score: 3.84
+Reasons: genre match (+1.0) | mood match (+1.0) | energy similarity (+1.84)
+----------------------------------------
+Gym Hero — Max Pulse
+Score: 2.94
+Reasons: genre match (+1.0) | energy similarity (+1.94)
+----------------------------------------
+Rooftop Lights — Indigo Parade
+Score: 2.72
+Reasons: mood match (+1.0) | energy similarity (+1.72)
+----------------------------------------
+
+==================================================
+PROFILE: Chill Lofi
+==================================================
+[DEBUG] Retrieved 4 songs from dataset
+
+Top recommendations:
+
+Library Rain — Paper Lanterns
+Score: 3.90
+Reasons: genre match (+1.0) | mood match (+1.0) | energy similarity (+1.90)
+----------------------------------------
+Midnight Coding — LoRoom
+Score: 3.76
+Reasons: genre match (+1.0) | mood match (+1.0) | energy similarity (+1.76)
+----------------------------------------
+Spacewalk Thoughts — Orbit Bloom
+Score: 2.96
+Reasons: mood match (+1.0) | energy similarity (+1.96)
+----------------------------------------
+Focus Flow — LoRoom
+Score: 2.80
+Reasons: genre match (+1.0) | energy similarity (+1.80)
+----------------------------------------
+
+==================================================
+PROFILE: Deep Intense Rock
+==================================================
+[DEBUG] Retrieved 2 songs from dataset
+
+Top recommendations:
+
+Storm Runner — Voltline
+Score: 3.92
+Reasons: genre match (+1.0) | mood match (+1.0) | energy similarity (+1.92)
+----------------------------------------
+Gym Hero — Max Pulse
+Score: 2.96
+Reasons: mood match (+1.0) | energy similarity (+1.96)
+----------------------------------------
+
+
+## 6. Design Decisions
+
+This system uses a rule-based scoring approach combined with a retrieval step instead of a machine learning model. I chose this design because it is easier to interpret and debug compared to black-box models.
+The retrieval step reduces the number of songs before scoring, improving efficiency and simulating a RAG-style architecture.
+
+### Trade-offs:
+- Simpler and more interpretable, but less powerful than ML models
+- Works well on small datasets, but does not scale to real-world music catalogs
+- Feature weights must be manually tuned instead of learned automatically
+
+
+## 7. Testing Summary
+
+The system was tested using automated unit tests (pytest) and manual CLI evaluation.
+- 2 unit tests were written to validate recommendation ordering and explanation output
+- All tests passed successfully (2/2 passing)
+- Manual testing using different user profiles confirmed that ranking changes based on preferences
+The system behaves consistently for clear input profiles, but may show reduced accuracy in edge cases due to its rule-based scoring approach.
+
+
+## 8. Reflection and Ethics
+
+This system has several limitations and biases. It relies on a small, manually created dataset, which means it cannot represent the full diversity of real music preferences. It may also over-prioritize certain features like energy or genre depending on how the scoring weights are set, which can lead to biased recommendations. This AI could be misused if it were scaled without proper safeguards, for example by reinforcing narrow music tastes or limiting user exposure to diverse content. This could be prevented by adding diversity constraints, expanding the dataset, and allowing users to adjust recommendation parameters.
+What surprised me while testing the system was how small changes in scoring weights significantly affected the ranking of songs. Even minor adjustments could completely change the top recommendations, showing how sensitive rule-based systems are. During this project, AI tools helped me by suggesting improvements to my scoring logic and debugging issues in my code structure. However, one flawed suggestion was overcomplicating the recommendation logic with unnecessary features that did not improve results and made the system harder to interpret.
+
+
+## 9. Presentation and Portfolio
 
-Use this section to document the experiments you ran. For example:
+### GitHub Repository
+The full source code for this project is available here:  
+https://github.com/VishwaA3/applied-ai-system-project
 
-- What happened when you changed the weight on genre from 2.0 to 0.5
-- What happened when you added tempo or valence to the score
-- How did your system behave for different types of users
+### Reflection (What this project says about me as an AI engineer)
+This project shows that I can design and implement a complete AI system from scratch, including data processing, scoring logic, testing, and evaluation. It demonstrates my ability to take a simple rule-based idea and extend it into a more structured AI pipeline with retrieval and ranking components. It also shows that I understand how to evaluate system behavior, identify limitations, and improve reliability through testing and iteration.
 
-### CLI Output
-![CLI Output](images/CLI_Output.png)
-
-
-### Stress Test Profiles
-![High Energy Pop](images/highEnergyPop.png)
-![Chill Lofi](images/chillLofi.png)
-![Deep Intense Rock](images/deepIntenseRock.png)
-
-### Experiment: Weight Shift (Energy vs Genre)
-I doubled the importance of energy and reduced genre weight. After this change, recommendations shifted toward high-energy songs even when they did not match the user's genre preference. This shows that energy has a strong influence on ranking and can override categorical preferences like genre.
-
----
-
-## Limitations and Risks
-
-Summarize some limitations of your recommender.
-
-Examples:
-
-- It only works on a tiny catalog
-- It does not understand lyrics or language
-- It might over favor one genre or mood
-
-You will go deeper on this in your model card.
-
----
-
-## Reflection
-
-Read and complete `model_card.md`:
-
-[**Model Card**](model_card.md)
-
-Write 1 to 2 paragraphs here about what you learned:
-
-- about how recommenders turn data into predictions
-- about where bias or unfairness could show up in systems like this
-
-
----
-
-## 7. `model_card_template.md`
-
-Combines reflection and model card framing from the Module 3 guidance. :contentReference[oaicite:2]{index=2}  
-
-```markdown
-# 🎧 Model Card - Music Recommender Simulation
-
-## 1. Model Name
-
-Give your recommender a name, for example:
-
-> VibeFinder 1.0
-
----
-
-## 2. Intended Use
-
-- What is this system trying to do
-- Who is it for
-
-Example:
-
-> This model suggests 3 to 5 songs from a small catalog based on a user's preferred genre, mood, and energy level. It is for classroom exploration only, not for real users.
-
----
-
-## 3. How It Works (Short Explanation)
-
-Describe your scoring logic in plain language.
-
-- What features of each song does it consider
-- What information about the user does it use
-- How does it turn those into a number
-
-Try to avoid code in this section, treat it like an explanation to a non programmer.
-
----
-
-## 4. Data
-
-Describe your dataset.
-
-- How many songs are in `data/songs.csv`
-- Did you add or remove any songs
-- What kinds of genres or moods are represented
-- Whose taste does this data mostly reflect
-
----
-
-## 5. Strengths
-
-Where does your recommender work well
-
-You can think about:
-- Situations where the top results "felt right"
-- Particular user profiles it served well
-- Simplicity or transparency benefits
-
----
-
-## 6. Limitations and Bias
-
-Where does your recommender struggle
-
-Some prompts:
-- Does it ignore some genres or moods
-- Does it treat all users as if they have the same taste shape
-- Is it biased toward high energy or one genre by default
-- How could this be unfair if used in a real product
-
----
-
-## 7. Evaluation
-
-How did you check your system
-
-Examples:
-- You tried multiple user profiles and wrote down whether the results matched your expectations
-- You compared your simulation to what a real app like Spotify or YouTube tends to recommend
-- You wrote tests for your scoring logic
-
-You do not need a numeric metric, but if you used one, explain what it measures.
-
----
-
-## 8. Future Work
-
-If you had more time, how would you improve this recommender
-
-Examples:
-
-- Add support for multiple users and "group vibe" recommendations
-- Balance diversity of songs instead of always picking the closest match
-- Use more features, like tempo ranges or lyric themes
-
----
-
-## 9. Personal Reflection
-
-A few sentences about what you learned:
-
-- What surprised you about how your system behaved
-- How did building this change how you think about real music recommenders
-- Where do you think human judgment still matters, even if the model seems "smart"
-
+### Loom Video Walkthrough
+A full system demonstration video is included here:  
+[PASTE YOUR LOOM LINK HERE]

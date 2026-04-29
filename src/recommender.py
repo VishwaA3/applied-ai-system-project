@@ -105,23 +105,40 @@ def score_song(user_prefs: Dict, song: Dict) -> Tuple[float, List[str]]:
     return score, reasons
 
 """Ranks all songs by score and returns top-k recommendations."""
-def recommend_songs(user_prefs: Dict, songs: List[Dict], k: int = 5) -> List[Tuple[Dict, float, str]]:
+def recommend_songs(user_prefs: Dict, songs: List[Dict], k: int = 5):
     """
-    Functional implementation of the recommendation logic.
-    Required by src/main.py
+    RAG-style recommender:
+    1. Retrieve relevant songs first
+    2. Then score only those songs
     """
-    # TODO: Implement scoring and ranking logic
-    # Expected return format: (song_dict, score, explanation)
+
+    retrieved_songs = retrieve_songs(user_prefs, songs)
+    print(f"[DEBUG] Retrieved {len(retrieved_songs)} songs from dataset")
+
     scored_songs = []
 
-    # Loop through every song and score it
-    for song in songs:
+    for song in retrieved_songs:
         score, reasons = score_song(user_prefs, song)
-        explanation = ", ".join(reasons)
+        explanation = " | ".join(reasons)
         scored_songs.append((song, score, explanation))
 
-    # Sort songs by score (highest first)
-    scored_songs = sorted(scored_songs, key=lambda x: x[1], reverse=True)
+    scored_songs.sort(key=lambda x: x[1], reverse=True)
 
-    # Return top k
     return scored_songs[:k]
+
+def retrieve_songs(user_prefs: Dict, songs: List[Dict]) -> List[Dict]:
+    """
+    Filters relevant songs before scoring (RAG step).
+    """
+    filtered = []
+
+    for song in songs:
+        # basic retrieval logic (keyword-style filtering)
+        if song["mood"] == user_prefs["mood"] or song["genre"] == user_prefs["genre"]:
+            filtered.append(song)
+
+    # fallback if nothing matches
+    if len(filtered) == 0:
+        filtered = songs
+
+    return filtered
