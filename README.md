@@ -164,6 +164,6 @@ https://github.com/VishwaA3/applied-ai-system-project
 ### Reflection (What this project says about me as an AI engineer)
 This project shows that I can design and implement a complete AI system from scratch, including data processing, scoring logic, testing, and evaluation. It demonstrates my ability to take a simple rule-based idea and extend it into a more structured AI pipeline with retrieval and ranking components. It also shows that I understand how to evaluate system behavior, identify limitations, and improve reliability through testing and iteration.
 
-### Loom Video Walkthrough
+### Video Walkthrough
 A full system demonstration video is included here:  
-[PASTE YOUR LOOM LINK HERE]
+[[Music Rec Walkthrough](https://youtu.be/xOMKaLHITSk?si=WyIGInmxZTvj7tEv)]
